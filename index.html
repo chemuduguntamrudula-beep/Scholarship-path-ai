@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScholarPath AI – Scholarship &amp; Student Opportunity Navigator</title>
+<style>
+:root{--bg:#f4f7fa;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#dbe3ea;--brand:#0f6e75;--brand2:#0b4f55;--ok:#1b8a5a;--no:#c0392b;--unk:#b9770e;--okbg:#e4f5ec;--nobg:#fbe9e6;--unkbg:#fdf2dc}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3,button,input,select,label,nav,.tag{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+header{background:var(--brand2);color:#fff;padding:28px 20px 20px}
+header .in,main{max-width:1000px;margin:auto}
+header h1{margin:0;font-size:1.9rem;letter-spacing:-.5px}
+header p{margin:4px 0 0;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px}
+nav button{background:transparent;color:#cfe7e9;border:0;padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:.95rem}
+nav button.on{background:var(--bg);color:var(--brand2);font-weight:600}
+main{padding:22px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;font-size:.95rem;background:#fff;color:var(--ink)}
+button.b{background:var(--brand);color:#fff;border:0;padding:9px 16px;border-radius:7px;cursor:pointer;font-size:.9rem}
+button.b:hover{background:var(--brand2)}button.g{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+.tag{display:inline-block;font-size:.75rem;padding:2px 9px;border-radius:99px;margin-right:4px}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-no{background:var(--nobg);color:var(--no)}.t-unk{background:var(--unkbg);color:var(--unk)}.t-s{background:#e8eef4;color:var(--mute)}
+.crit{list-style:none;padding:0;margin:8px 0;font-size:.92rem}
+.crit li{padding:3px 0 3px 22px;position:relative}
+.crit li:before{position:absolute;left:0;font-family:system-ui}
+.crit .ok:before{content:"✔";color:var(--ok)}.crit .no:before{content:"✖";color:var(--no)}.crit .unk:before{content:"?";color:var(--unk);font-weight:700}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}
+.mute{color:var(--mute);font-size:.88rem}
+.note{background:var(--unkbg);border-left:4px solid var(--unk);padding:10px 14px;border-radius:6px;font-size:.9rem;margin-bottom:14px}
+.chat{height:340px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;margin:6px 0;white-space:pre-wrap}
+.m.u{background:var(--brand);color:#fff;margin-left:auto}.m.a{background:#eef3f7}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.pane{animation:f .25s}@keyframes f{from{opacity:0}}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>ScholarPath AI</h1>
+<p>Discover Opportunities. Unlock Your Future.</p>
+<nav id="nav"></nav>
+</div></header>
+<main>
+<div class="note"><b>Prototype notice:</b> All scholarships below are <b>sample data</b>, not verified opportunities. Results are guidance only — always confirm rules and deadlines on the official provider website.</div>
+<div id="app"></div>
+</main>
+
+<script>
+/* ---------- DATA ---------- */
+const STATES=["Andhra Pradesh","Telangana","Karnataka","Tamil Nadu","Maharashtra","Kerala","Delhi","Other"];
+const LEVELS=["Class 10","Class 12","Undergraduate","Postgraduate","PhD"];
+const COURSES=["Engineering","Medicine","Science","Commerce","Arts","Law","Other"];
+const SEED=[
+{id:1,name:"National Merit Support Scheme (Sample)",provider:"Sample Ministry of Education",type:"Government",levels:["Undergraduate"],courses:[],states:[],minPercent:80,maxIncome:8,benefit:"₹12,000 per year",docs:["Marksheet","Income certificate","Bank passbook copy (provider portal only)","ID proof"],deadline:"2027-03-31",source:"https://example.org/nmss",verified:"Sample"},
+{id:2,name:"Telangana Engineering Excellence Grant (Sample)",provider:"Sample State Board",type:"State",levels:["Undergraduate","Postgraduate"],courses:["Engineering"],states:["Telangana"],minPercent:70,maxIncome:6,benefit:"Tuition waiver up to ₹50,000",docs:["Marksheet","Residence certificate","Income certificate","College fee receipt"],deadline:"2027-02-15",source:"https://example.org/tegrant",verified:"Sample"},
+{id:3,name:"Women in Science Fellowship (Sample)",provider:"Sample Science Foundation",type:"Private",levels:["Postgraduate","PhD"],courses:["Science"],states:[],minPercent:65,maxIncome:null,benefit:"₹25,000 per month stipend",docs:["Research proposal","Marksheet","Recommendation letter"],deadline:"2027-01-20",source:"https://example.org/wisf",verified:"Sample"},
+{id:4,name:"First Generation Learner Award (Sample)",provider:"Sample Education Trust",type:"Institutional",levels:["Class 12","Undergraduate"],courses:[],states:["Andhra Pradesh","Telangana"],minPercent:60,maxIncome:3,benefit:"₹20,000 one-time",docs:["Marksheet","Income certificate","First-generation declaration"],deadline:"2027-04-10",source:"https://example.org/fgla",verified:"Sample"},
+{id:5,name:"Future Lawyers Scholarship (Sample)",provider:"Sample Bar Council Fund",type:"Private",levels:["Undergraduate"],courses:["Law"],states:[],minPercent:55,maxIncome:5,benefit:"₹30,000 per year",docs:["Marksheet","Admission letter","Income certificate"],deadline:"2027-05-05",source:"https://example.org/fls",verified:"Sample"}
+];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let db=load("sp_db",SEED), profile=load("sp_profile",{}), saved=load("sp_saved",{}), chat=load("sp_chat",[]), tab="profile", filt={q:"",level:"",course:"",state:""};
+
+/* ---------- MATCHING ENGINE (transparent, rule-based) ---------- */
+function match(s,p){
+  const r=[]; const add=(st,t)=>r.push({st,t});
+  if(s.levels.length){ if(!p.level)add("unk","Education level: add yours in Profile (needs "+s.levels.join(" / ")+")"); else s.levels.includes(p.level)?add("ok","Education level matches ("+p.level+")"):add("no","Requires "+s.levels.join(" / ")+"; you chose "+p.level);}
+  if(s.courses.length){ if(!p.course)add("unk","Course: add yours in Profile (needs "+s.courses.join(" / ")+")"); else s.courses.includes(p.course)?add("ok","Course matches ("+p.course+")"):add("no","Requires course: "+s.courses.join(" / "));}
+  if(s.states.length){ if(!p.state)add("unk","State: add yours in Profile (needs "+s.states.join(" / ")+")"); else s.states.includes(p.state)?add("ok","State matches ("+p.state+")"):add("no","Limited to "+s.states.join(" / "));}
+  if(s.minPercent!=null){ if(p.percent===""||p.percent==null)add("unk","Academic score: add it (minimum "+s.minPercent+"%)"); else +p.percent>=s.minPercent?add("ok","Score "+p.percent+"% meets minimum "+s.minPercent+"%"):add("no","Score "+p.percent+"% is below minimum "+s.minPercent+"%");}
+  if(s.maxIncome!=null){ if(p.income===""||p.income==null)add("unk","Family income (optional): add it to check limit of ₹"+s.maxIncome+" lakh"); else +p.income<=s.maxIncome?add("ok","Income within ₹"+s.maxIncome+" lakh limit"):add("no","Income limit is ₹"+s.maxIncome+" lakh");}
+  const no=r.filter(x=>x.st=="no").length, unk=r.filter(x=>x.st=="unk").length, ok=r.filter(x=>x.st=="ok").length;
+  const status=no?"Not matched":unk?"Potentially suitable":"Matches published criteria";
+  return {r,no,unk,ok,status,rank:no?-1:ok*2-unk};
+}
+const days=d=>Math.ceil((new Date(d+"T23:59:59")-new Date())/864e5);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const opts=(a,v,ph)=>(ph?`<option value="">${ph}</option>`:"")+a.map(x=>`<option ${x==v?"selected":""}>${x}</option>`).join("");
+
+/* ---------- UI ---------- */
+const TABS={profile:"Profile",discover:"Discover",saved:"My Tracker",chat:"Ask AI",admin:"Admin"};
+function nav(){document.getElementById("nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')">${v}</button>`).join("")}
+function go(t){tab=t;render()}
+function render(){nav();const a=document.getElementById("app");a.innerHTML=`<div class="pane">${({profile:vProfile,discover:vDiscover,saved:vSaved,chat:vChat,admin:vAdmin})[tab]()}</div>`;if(tab=="chat"){const c=document.getElementById("chatbox");c.scrollTop=c.scrollHeight}}
+
+function vProfile(){return `<div class="card"><h2>Your profile</h2><p class="mute">Only what's needed for matching. Never enter Aadhaar or bank details.</p>
+<div class="grid">
+<div><label for="p1">Education level</label><select id="p1">${opts(LEVELS,profile.level,"Select")}</select></div>
+<div><label for="p2">Course</label><select id="p2">${opts(COURSES,profile.course,"Select")}</select></div>
+<div><label for="p3">State</label><select id="p3">${opts(STATES,profile.state,"Select")}</select></div>
+<div><label for="p4">Academic score (%)</label><input id="p4" type="number" min="0" max="100" value="${esc(profile.percent)}"></div>
+<div><label for="p5">Family income, ₹ lakh/year (optional)</label><input id="p5" type="number" min="0" step="0.1" value="${esc(profile.income)}"></div>
+</div><p><button class="b" onclick="saveProfile()">Save profile &amp; find matches</button></p></div>`}
+function saveProfile(){
+  const g=i=>document.getElementById(i).value;
+  const pc=g("p4"); if(pc!==""&&(+pc<0||+pc>100)){alert("Score must be between 0 and 100.");return}
+  profile={level:g("p1"),course:g("p2"),state:g("p3"),percent:pc,income:g("p5")};save("sp_profile",profile);go("discover")}
+
+function vDiscover(){
+  const list=db.filter(s=>s.active!==false).filter(s=>
+    (!filt.q||(s.name+s.provider).toLowerCase().includes(filt.q.toLowerCase()))&&
+    (!filt.level||s.levels.includes(filt.level))&&(!filt.course||!s.courses.length||s.courses.includes(filt.course))&&
+    (!filt.state||!s.states.length||s.states.includes(filt.state)))
+    .map(s=>({s,m:match(s,profile)})).sort((a,b)=>b.m.rank-a.m.rank);
+  return `<div class="card"><div class="grid">
+  <div><label for="fq">Search</label><input id="fq" value="${esc(filt.q)}" placeholder="Keyword or provider" oninput="filt.q=this.value;refresh()"></div>
+  <div><label for="fl">Level</label><select id="fl" onchange="filt.level=this.value;refresh()">${opts(LEVELS,filt.level,"Any")}</select></div>
+  <div><label for="fc">Course</label><select id="fc" onchange="filt.course=this.value;refresh()">${opts(COURSES,filt.course,"Any")}</select></div>
+  <div><label for="fs">State</label><select id="fs" onchange="filt.state=this.value;refresh()">${opts(STATES,filt.state,"Any")}</select></div></div></div>
+  ${Object.keys(profile).length?"":`<div class="note">Complete your <a href="#" onclick="go('profile');return false">profile</a> to see match results.</div>`}
+  <div id="list">${list.map(({s,m})=>card(s,m)).join("")||`<p class="mute">No opportunities match these filters. Clear a filter to see more.</p>`}</div>`}
+function refresh(){const k=document.activeElement.id,pos=document.activeElement.selectionStart;go("discover");const e=document.getElementById(k);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch{}}}
+function card(s,m){
+  const cls=m.no?"t-no":m.unk?"t-unk":"t-ok", d=days(s.deadline);
+  return `<div class="card"><div class="row"><div><h3 style="margin:0">${esc(s.name)}</h3><div class="mute">${esc(s.provider)} · ${esc(s.type)}</div></div>
+  <div><span class="tag ${cls}">${m.status}</span><span class="tag t-s">${esc(s.verified)}</span></div></div>
+  <p style="margin:8px 0"><b>Benefit:</b> ${esc(s.benefit)}<br><b>Deadline:</b> ${s.deadline} <span class="mute">(${d<0?"closed":d+" days left"})</span></p>
+  <ul class="crit">${m.r.map(x=>`<li class="${x.st}">${esc(x.t)}</li>`).join("")}</ul>
+  <button class="b" onclick="toggleSave(${s.id})">${saved[s.id]?"Saved ✓ (remove)":"Save to tracker"}</button>
+  <a class="mute" style="margin-left:10px" href="${esc(s.source)}" target="_blank" rel="noopener">Official source</a></div>`}
+function toggleSave(id){saved[id]?delete saved[id]:saved[id]={status:"Interested",done:[]};save("sp_saved",saved);render()}
+
+function vSaved(){
+  const ids=Object.keys(saved); if(!ids.length)return `<div class="card"><h2>My tracker</h2><p class="mute">Nothing saved yet. Open Discover and save an opportunity to track its documents and deadline.</p></div>`;
+  return ids.map(id=>{const s=db.find(x=>x.id==id); if(!s)return"";const t=saved[id],d=days(s.deadline);
+  return `<div class="card"><div class="row"><h3 style="margin:0">${esc(s.name)}</h3><span class="tag ${d<0?"t-no":d<=14?"t-unk":"t-ok"}">${d<0?"Deadline passed":"Due "+s.deadline+" · "+d+" days"}</span></div>
+  <label for="st${id}" style="margin-top:10px">Application status</label>
+  <select id="st${id}" onchange="saved[${id}].status=this.value;save('sp_saved',saved)">${opts(["Interested","Preparing documents","Ready to apply","Applied"],t.status)}</select>
+  <p style="margin:12px 0 4px"><b>Document checklist</b> <span class="mute">${t.done.length}/${s.docs.length} done</span></p>
+  ${s.docs.map((x,i)=>`<label style="color:var(--ink);font-size:.95rem"><input type="checkbox" style="width:auto" ${t.done.includes(i)?"checked":""} onchange="tick(${id},${i})"> ${esc(x)}</label>`).join("")}</div>`}).join("")}
+function tick(id,i){const a=saved[id].done;const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);save("sp_saved",saved);render()}
+
+/* ---------- AI ASSISTANT (grounded in app records; swap answer() for a Gemini backend call later) ---------- */
+function answer(q){
+  const ql=q.toLowerCase(), s=db.find(x=>ql.includes(x.name.toLowerCase().split(" (")[0].toLowerCase())||x.name.toLowerCase().split(/\s+/).filter(w=>w.length>4).some(w=>ql.includes(w))&&false)
+    ||db.find(x=>x.name.toLowerCase().split(/\s+/).filter(w=>w.length>5&&!["scholarship","(sample)","scheme","award","grant"].includes(w)).some(w=>ql.includes(w)));
+  const src="\n\nPlease confirm on the official source — this is sample data.";
+  if(/suitable|match|eligible|recommend|best|for me/.test(ql)&&!s){
+    if(!Object.keys(profile).length)return "Fill in your Profile first so I can compare it with each scholarship's published criteria.";
+    const t=db.map(x=>({x,m:match(x,profile)})).filter(o=>!o.m.no).sort((a,b)=>b.m.rank-a.m.rank).slice(0,3);
+    return t.length?"Based on your profile, these are the best current fits:\n"+t.map(o=>"• "+o.x.name+" — "+o.m.status).join("\n")+"\nOpen Discover to see each criterion explained."+src:"No saved opportunity matches your current profile. Try Discover with fewer filters.";}
+  if(!s)return "I can only answer from the scholarship records in this app. Try naming a scholarship (e.g. \"documents for Women in Science\") or ask \"which scholarships suit me?\". For anything else I can't confirm, please check the official provider website.";
+  if(/document|checklist|paper|need to submit/.test(ql))return "Documents listed for "+s.name+":\n"+s.docs.map(d=>"• "+d).join("\n")+src;
+  if(/deadline|last date|due|when/.test(ql))return s.name+" deadline: "+s.deadline+" ("+(days(s.deadline)<0?"already passed":days(s.deadline)+" days left")+")."+src;
+  if(/benefit|amount|money|how much|worth/.test(ql))return s.name+" offers: "+s.benefit+"."+src;
+  if(/eligib|criteria|qualif|can i|apply/.test(ql)){const m=match(s,profile);return s.name+" — "+m.status+":\n"+m.r.map(x=>(x.st=="ok"?"✔ ":x.st=="no"?"✖ ":"? ")+x.t).join("\n")+"\nThe provider makes the final decision."+src}
+  return s.name+" by "+s.provider+". Benefit: "+s.benefit+". Deadline: "+s.deadline+". Ask me about its documents, eligibility or deadline."+src}
+function vChat(){return `<div class="card"><h2>Ask the assistant</h2><div class="chat" id="chatbox">${chat.length?chat.map(m=>`<div class="m ${m.r}">${esc(m.t)}</div>`).join(""):`<p class="mute">Try: "Which scholarships suit me?" or "What documents do I need for Telangana Engineering?"</p>`}</div>
+<div class="row" style="flex-wrap:nowrap"><input id="cq" placeholder="Ask about a scholarship" onkeydown="if(event.key=='Enter')send()"><button class="b" onclick="send()">Send</button></div></div>`}
+function send(){const i=document.getElementById("cq"),q=i.value.trim();if(!q)return;chat.push({r:"u",t:q},{r:"a",t:answer(q)});save("sp_chat",chat.slice(-30));render();document.getElementById("cq").focus()}
+
+/* ---------- ADMIN ---------- */
+function vAdmin(){return `<div class="card"><h2>Add or manage records</h2><p class="mute">Prototype admin (no login). In production, restrict this with Firebase Authentication roles.</p>
+<div class="grid">
+<div><label for="a1">Name</label><input id="a1"></div><div><label for="a2">Provider</label><input id="a2"></div>
+<div><label for="a3">Education level</label><select id="a3">${opts(LEVELS,"","Any")}</select></div>
+<div><label for="a4">Course</label><select id="a4">${opts(COURSES,"","Any")}</select></div>
+<div><label for="a5">State</label><select id="a5">${opts(STATES,"","Any")}</select></div>
+<div><label for="a6">Min score (%)</label><input id="a6" type="number"></div>
+<div><label for="a7">Max income (₹ lakh)</label><input id="a7" type="number"></div>
+<div><label for="a8">Benefit</label><input id="a8"></div>
+<div><label for="a9">Deadline</label><input id="a9" type="date"></div>
+<div><label for="a10">Source link</label><input id="a10" placeholder="https://"></div>
+<div><label for="a11">Documents (comma separated)</label><input id="a11"></div></div>
+<p><button class="b" onclick="addRec()">Add record</button> <button class="b g" onclick="if(confirm('Reset all data?')){localStorage.clear();location.reload()}">Reset demo data</button></p></div>
+${db.map(s=>`<div class="card row"><div><b>${esc(s.name)}</b><div class="mute">Last verified: ${esc(s.verified)}</div></div><button class="b g" onclick="toggleActive(${s.id})">${s.active===false?"Activate":"Deactivate"}</button></div>`).join("")}`}
+function addRec(){const g=i=>document.getElementById("a"+i).value.trim();
+  if(!g(1)||!g(9)){alert("Name and deadline are required.");return}
+  db.push({id:Date.now(),name:g(1),provider:g(2)||"Unknown",type:"Added",levels:g(3)?[g(3)]:[],courses:g(4)?[g(4)]:[],states:g(5)?[g(5)]:[],minPercent:g(6)?+g(6):null,maxIncome:g(7)?+g(7):null,benefit:g(8)||"Not specified",docs:g(11)?g(11).split(",").map(x=>x.trim()).filter(Boolean):[],deadline:g(9),source:g(10)||"#",verified:"Added "+new Date().toISOString().slice(0,10)});
+  save("sp_db",db);go("discover")}
+function toggleActive(id){const s=db.find(x=>x.id==id);s.active=s.active===false;save("sp_db",db);render()}
+render();
+</script>
+</body>
+</html>
